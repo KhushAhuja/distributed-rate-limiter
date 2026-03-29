@@ -1,0 +1,60 @@
+server:
+  host: "0.0.0.0"
+  port: 8080
+  read_timeout: 5s
+  write_timeout: 10s
+  idle_timeout: 120s
+  shutdown_timeout: 15s
+
+redis:
+  addresses:
+    - "${REDIS_ADDR:localhost:6379}"
+  password: "${REDIS_PASSWORD:}"
+  db: 0
+  pool_size: 100
+  min_idle_conns: 20
+  dial_timeout: 5s
+  read_timeout: 3s
+  write_timeout: 3s
+  max_retries: 3
+
+rate_limiter:
+  algorithm: "token_bucket"
+  default_rule:
+    name: "default"
+    capacity: 100
+    rate: 10
+    window: 60s
+  rules:
+    - name: "api_standard"
+      pattern: "/api/v1/*"
+      capacity: 60
+      rate: 10
+      window: 60s
+    - name: "api_heavy"
+      pattern: "/api/v1/search*"
+      capacity: 20
+      rate: 2
+      window: 60s
+    - name: "api_premium"
+      pattern: "/api/v2/*"
+      capacity: 200
+      rate: 50
+      window: 60s
+  key_strategy: "composite"
+  key_header: "X-API-Key"
+
+circuit_breaker:
+  max_failures: 5
+  timeout: 30s
+  half_open_max_requests: 3
+
+metrics:
+  enabled: true
+  path: "/metrics"
+  namespace: "rate_limiter"
+
+logging:
+  level: "info"
+  format: "json"
+  output: "stdout"

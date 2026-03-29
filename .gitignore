@@ -1,0 +1,32 @@
+# Binaries
+rate-limiter
+*.exe
+*.out
+
+# Go build artifacts
+/bin/
+/dist/
+
+# Environment files
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test output
+*.test
+coverage.out
+coverage.html
+
+# Docker volumes (local)
+redis-data/
+prometheus-data/
+grafana-data/
